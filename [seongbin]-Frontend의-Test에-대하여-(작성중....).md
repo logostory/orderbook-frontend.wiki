@@ -9,7 +9,6 @@
     * [왜 테스트가 필요한가](#왜-테스트가-필요한가)
     * [Test Framework](#test-framework)
 * [Javascript Test](#javascript-test)
-    * [Javascript 코드를 테스트하는 방법](#javascript-코드를-테스트하는-방법)
     * [ReactJS 컴포넌트를 테스트하는 방법](#reactjs-컴포넌트를-테스트하는-방법)
 * [TDD](#tdd)
     * [TDD란 무엇인가](#TDD란-무엇인가)
@@ -20,9 +19,7 @@
         * [소스코드, 테스트코드 리팩토링하기](#소스코드-테스트코드-리팩토링하기)
         * [테스트를 추가해서 기능성을 만족하기](#테스트를-추가해서-기능성을-만족하기)
     * [vs BDD](#vs-bdd)
-* [React TDD](#react-tdd)
-    * [TDD란 무엇인가](#TDD란-무엇인가)
-    * [TDD를 사용하는 이유](#TDD를-사용하는-이유)
+    * [React TDD](#react-tdd)
 
 ## Test
 
@@ -144,72 +141,143 @@
 
 3. [Jest](https://jestjs.io/) (기다렸던?ㅋㅋ)
 
-Jest는 스냅샷 테스트, 무설정, 병렬 테스트, 빌트-인 코드 커버리지 리포트, mock 생성 등의 기능을 지원한다고 홈페이지에 나와있다. 다른 프레임워크가 이 기능이 없는가? 하면 잘 모르겠음. (아침이라 시간이 없네요. 이 부분은 저번에 @Dylan님이 보여주신 Js Test Framework Comparison 자료 봐야 할 듯) 아, 그리고 facebook에서 만들었네요.
+    * Jest는 아래의 기능을 지원한다고 홈페이지에 나와있다.
+        * [스냅샷 테스트: 이전 UI와 비교하는 듯](https://jestjs.io/docs/en/snapshot-testing)
+        * 무설정(zero-config)
+        * 병렬 테스트
+        * 빌트-인 코드 커버리지 리포트 제공
+        * [mock 생성](https://jestjs.io/docs/en/manual-mocks) (자동 생성도 있음)
+        * made by facebook
 
-```js
-// sum.js
-function sum(a, b) {
-  return a + b;
-}
+    아래는 테스트 예시이다.
 
-module.exports = sum;
+    ```js
+    // sum.js
+    function sum(a, b) {
+      return a + b;
+    }
+    
+    module.exports = sum;
+    
+    // sum.test.js
+    const sum = require('./sum');
+    
+    test('adds 1 + 2 to equal 3', () => {
+      expect(sum(1, 2)).toBe(3);
+    });
+    ```
+    
+    Jest에서도 비동기 테스트를 지원한다. 여러 방법이 있다.
+    
+    ```js
+    // 방법 1
+    // Promise를 반환하고 then에서 단언
+    test('the data is peanut butter', () => {
+      expect.assertions(1);
+      return fetchData().then(data => {
+        expect(data).toBe('peanut butter');
+      });
+    });
+    
+    // 방법 2
+    // expect를 반환하고, resolves, rejects 를 사용해서 단언
+    test('the data is peanut butter', () => {
+      expect.assertions(1);
+      return expect(fetchData()).resolves.toBe('peanut butter');
+    });
+    
+    // 방법 3
+    // async, await도 쓸 수 있다.
+    test('the data is peanut butter', async () => {
+      expect.assertions(1);
+      const data = await fetchData();
+      expect(data).toBe('peanut butter');
+    });
+    
+    // 방법 3-1
+    // async + resolves/rejects
+    test('the data is peanut butter', async () => {
+      expect.assertions(1);
+      await expect(fetchData()).resolves.toBe('peanut butter');
+    });
+    ```
 
-// sum.test.js
-const sum = require('./sum');
+    아래는 Hook 함수들이다. 밖에 것은 global, 안에 것은 local이다.
+    
+    ```js
+    beforeAll(() => console.log('1 - beforeAll'));
+    afterAll(() => console.log('1 - afterAll'));
+    beforeEach(() => console.log('1 - beforeEach'));
+    afterEach(() => console.log('1 - afterEach'));
+    test('', () => console.log('1 - test'));
+    describe('Scoped / Nested block', () => {
+      beforeAll(() => console.log('2 - beforeAll'));
+      afterAll(() => console.log('2 - afterAll'));
+      beforeEach(() => console.log('2 - beforeEach'));
+      afterEach(() => console.log('2 - afterEach'));
+      test('', () => console.log('2 - test'));
+    });
+    ```
+    
+    아래는 특정 테스트만 실행하고 싶을 때 쓰는 방법이다. `.only`를 붙이면 된다. 비슷한 것으로 `skip`과 `each` 등이 있다.
+    
+    ```js
+    // 실행 O
+    test.only('this will be the only test that runs', () => {
+      expect(true).toBe(false);
+    });
+    
+    // 실행 X
+    test('this test will not run', () => {
+      expect('A').toBe('A');
+    });
+    ```
 
-test('adds 1 + 2 to equal 3', () => {
-  expect(sum(1, 2)).toBe(3);
-});
-```
+    Jest에서도 [`describe`](https://jestjs.io/docs/en/api#describename-fn)을 사용할 수 있다. describe은 여러 test를 묶는 단위인 테스트 스위트를 의미한다.
+    
+    ```js
+    const myBeverage = {
+      delicious: true,
+      sour: false,
+    };
+    
+    // describe은 테스트 스위트
+    describe('my beverage', () => {
+      // 내부에 test를 여러 개 가질 수 있다.
+      test('is delicious', () => {
+        expect(myBeverage.delicious).toBeTruthy();
+      });
+    
+      test('is not sour', () => {
+        expect(myBeverage.sour).toBeFalsy();
+      });
+    });
+    
+    // describe은 중첩할 수 없다
+    describe('binaryStringToNumber', () => {
+      // NO
+      describe('given an invalid binary string', () => {
+        // ...
+      });
+    
+    });
+    ```
 
-Jest에서도 비동기 테스트를 지원합니다. 여러 방법이 있네요.
-
-```js
-// 방법 1
-// Promise를 반환하고 then에서 단언
-test('the data is peanut butter', () => {
-  expect.assertions(1);
-  return fetchData().then(data => {
-    expect(data).toBe('peanut butter');
-  });
-});
-
-// 방법 2
-// expect를 반환하고, resolves, rejects 를 사용해서 단언
-test('the data is peanut butter', () => {
-  expect.assertions(1);
-  return expect(fetchData()).resolves.toBe('peanut butter');
-});
-
-// 방법 3
-// async, await도 쓸 수 있습니다.
-test('the data is peanut butter', async () => {
-  expect.assertions(1);
-  const data = await fetchData();
-  expect(data).toBe('peanut butter');
-});
-
-// 방법 3-1
-// async + resolves/rejects
-test('the data is peanut butter', async () => {
-  expect.assertions(1);
-  await expect(fetchData()).resolves.toBe('peanut butter');
-});
-```
+Jest의 Mock을 활용하는 것을 공부하고 있다. `Mock`이란 프로그래머가 제어할 수 없는 것을 제어할 수 있는 것으로 바꿔치는 것(replace)을 말한다.
 
 ## Javascript Test
 
 Javascript 기반의 프로젝트를 테스트하는 방법을 소개합니다.
 
-* 온라인 에디터 목록 - 공통적으로 간편하게 의존성 추가가 가능함
+* 온라인 에디터 목록 - 공통적으로 간편하게 의존성 추가가 가능
     1. [JSBin](https://jsbin.com/)
     2. [JSFiddle](https://jsfiddle.net/)
     3. [Codepen](https://codepen.io/)
-    4. [CodeSandBox](https://codesandbox.io/) - 가장 추천 - 환경이 미리 설정돼있음
-
-### Javascript 코드를 테스트하는 방법
+    4. [CodeSandBox](https://codesandbox.io/) - 가장 추천 - 미리 설정된 여러 환경을 선택 가능
 
 ### ReactJS 컴포넌트를 테스트하는 방법
+
+위에서 소개한 것들은 모두 javascript 코드를 테스트하는 툴이고 테스트 방법이다. React의 컴포넌트를 저렇게만 테스트하려 한다면 어떤 것이 불편할까?
 
 ## TDD
 
