@@ -267,65 +267,64 @@
 
     1. 호출이 됐는지 확인
 
-    ```js
-    test("mock은 기본적으로 undefined를 반환한다", () => {
-      // jest.fn은 mock을 생성하는 함수이다.
-      const mock = jest.fn();
-    
-      // mock을 "foo"라는 매개변수를 주어 호출한다.
-      let result = mock("foo");
-    
-      expect(result).toBeUndefined(); // mock은 기본적으로 undefined를 반환
-      expect(mock).toHaveBeenCalled(); // 호출이 됐는지 확인
-      expect(mock).toHaveBeenCalledTimes(1); // 호출이 됐는지 확인
-      expect(mock).toHaveBeenCalledWith("foo"); // 입력값 확인
-    });
-    ```
+        ```js
+        test("mock은 기본적으로 undefined를 반환한다", () => {
+          // jest.fn은 mock을 생성하는 함수이다.
+          const mock = jest.fn();
+        
+          // mock을 "foo"라는 매개변수를 주어 호출한다.
+          let result = mock("foo");
+        
+          expect(result).toBeUndefined(); // mock은 기본적으로 undefined를 반환
+          expect(mock).toHaveBeenCalled(); // 호출이 됐는지 확인
+          expect(mock).toHaveBeenCalledTimes(1); // 호출이 됐는지 확인
+          expect(mock).toHaveBeenCalledWith("foo"); // 입력값 확인
+        });
+        ```
 
     2. 반환 값 설정하기
 
-    ```js
-    test("mock의 반환값을 설정할 수 있다.", () => {
-      const INPUT_VAL = "foo"; // 입력값 상수
-      const RET_VAL = "bar"; // 반환값 상수
+        ```js
+        test("mock의 반환값을 설정할 수 있다.", () => {
+          const INPUT_VAL = "foo"; // 입력값 상수
+          const RET_VAL = "bar"; // 반환값 상수
+        
+          const mock = jest.fn();
+          // returnValue = 함수 호출 시 반환값
+          mock.mockReturnValue(RET_VAL);
+        
+          expect(mock(INPUT_VAL)).toBe(RET_VAL);
+          expect(mock).toHaveBeenCalledWith(INPUT_VAL);
+        });
+        
+        test("mock의 프로미스 반환값도 설정할 수 있다.", () => {
+          const INPUT_VAL = "입력값";
+          const RET_VAL = "Promise의 반환값";
+        
+          const mock = jest.fn();
+          // resolvedValue = Promise가 성공하면 then에 전달되는 값
+          mock.mockResolvedValue(RET_VAL);
+        
+          expect(mock(INPUT_VAL)).resolves.toBe(RET_VAL);
+          expect(mock).toHaveBeenCalledWith(INPUT_VAL);
+        });
+        ```
     
-      const mock = jest.fn();
-      // returnValue = 함수 호출 시 반환값
-      mock.mockReturnValue(RET_VAL);
-    
-      expect(mock(INPUT_VAL)).toBe(RET_VAL);
-      expect(mock).toHaveBeenCalledWith(INPUT_VAL);
-    });
-    
-    test("mock의 프로미스 반환값도 설정할 수 있다.", () => {
-      const INPUT_VAL = "입력값";
-      const RET_VAL = "Promise의 반환값";
-    
-      const mock = jest.fn();
-      // resolvedValue = Promise가 성공하면 then에 전달되는 값
-      mock.mockResolvedValue(RET_VAL);
-    
-      expect(mock(INPUT_VAL)).resolves.toBe(RET_VAL);
-      expect(mock).toHaveBeenCalledWith(INPUT_VAL);
-    });
-    ```
-
     3. 구현 변경하기
 
-    ```js
-    test("mock에 구현을 제공할 수 있다.", () => {
-      // 구현을 삽입: () => "bar": 즉, 무조건 bar 반환하도록 구현
-      // once가 붙어서, 이후는 undefined를 반환함 (mock의 기본은 undef임)
-      const mock = jest.fn().mockImplementationOnce(() => "bar");
-    
-      expect(mock("foo")).toBe("bar");
-      expect(mock).toHaveBeenCalledWith("foo");
-    
-      expect(mock("baz")).toBe(undefined);
-      expect(mock).toHaveBeenCalledWith("baz");
-    });
-    ```
-
+        ```js
+        test("mock에 구현을 제공할 수 있다.", () => {
+          // 구현을 삽입: () => "bar": 즉, 무조건 bar 반환하도록 구현
+          // once가 붙어서, 이후는 undefined를 반환함 (mock의 기본은 undef임)
+          const mock = jest.fn().mockImplementationOnce(() => "bar");
+        
+          expect(mock("foo")).toBe("bar");
+          expect(mock).toHaveBeenCalledWith("foo");
+        
+          expect(mock("baz")).toBe(undefined);
+          expect(mock).toHaveBeenCalledWith("baz");
+        });
+        ```
 
 ## Javascript Test
 
