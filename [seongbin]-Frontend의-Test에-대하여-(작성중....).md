@@ -9,12 +9,13 @@
     * [왜 테스트가 필요한가](#왜-테스트가-필요한가)
     * [Test Framework](#test-framework)
 * [Javascript Test](#javascript-test)
+    * [React를 테스트하는 데 사용되는 라이브러리들](#react를-테스트하는-데-사용되는-라이브러리들)
     * [ReactJS 컴포넌트를 테스트하는 방법](#reactjs-컴포넌트를-테스트하는-방법)
 * [TDD](#tdd)
     * [TDD란 무엇인가](#TDD란-무엇인가)
     * [TDD를 사용하는 이유](#TDD를-사용하는-이유)
     * [TDD 수행 방법 for JS](#tdd-수행-방법-for-js)
-        * [무엇을 개발할 지 생각하고 테스트 케이스를 만드는 것이 우선](#무엇을-개발할-지-생각하고-테스트-케이스를-만드는-것이-우선)
+        * [무엇을 개발할 지 생각하고 테스트 케이스 작성하기](#무엇을-개발할-지-생각하고-테스트-케이스-작성하기)
         * [가장 쉬운 방법으로 테스트를 구현하기](#가장-쉬운-방법으로-테스트를-구현하기)
         * [소스코드, 테스트코드 리팩토링하기](#소스코드-테스트코드-리팩토링하기)
         * [테스트를 추가해서 기능성을 만족하기](#테스트를-추가해서-기능성을-만족하기)
@@ -336,9 +337,18 @@ Javascript 기반의 프로젝트를 테스트하는 방법을 소개합니다.
     3. [Codepen](https://codepen.io/)
     4. [CodeSandBox](https://codesandbox.io/) - 가장 추천 - 미리 설정된 여러 환경을 선택 가능
 
+### React를 테스트하는 데 사용되는 라이브러리들
+
+1. React TestUtils(react-addons-test-utils)
+
 ### ReactJS 컴포넌트를 테스트하는 방법
 
-위에서 소개한 것들은 모두 javascript 코드를 테스트하는 툴이고 테스트 방법이다. React의 컴포넌트를 위 테스트하려 한다면 어떤 것이 불편하거나 불가능할까?
+리액트 컴포넌트를 테스트하는 데는 기본적으로 두 가지 방법이 있다.
+
+- 얕은 렌더링(Shallow)
+    - 컴포넌트를 한 단계 깊이(1 depth)만 렌더링하고 그 결과를 반환
+
+- 컴포넌트를 분리된 DOM에 마운팅
 
 ## TDD
 
@@ -421,9 +431,15 @@ FitNesse의 어떤 부분이라도 바꾸게 되면 별 생각 없이 단위 테
 
 TDD는 수많은 장점이 있지만 종교나 마법이 아니다. 세 가지 법칙을 따라도 모든 이점을 보장받지 못한다. 테스트를 먼저 만들어도 형편없는 코드가 나오기도 한다. 어쩌다 보면 테스트 코드 자체를 형편없이 만들기도 한다.
 
-### TDD 수행 방법 for JS
+### TDD for Simple JS
 
-#### 무엇을 개발할 지 생각하고 테스트 케이스를 만드는 것이 우선
+TDD를 연습할 때는 웹 기반보다 간단한 순수 JS(혹은 어느 언어든)를 테스트해보는 게 좋다.
+
+#### 무엇을 개발할 지 생각하고 테스트 케이스 작성하기
+
+```js
+
+```
 
 #### 가장 쉬운 방법으로 테스트를 구현하기
 
@@ -435,6 +451,34 @@ TDD는 수많은 장점이 있지만 종교나 마법이 아니다. 세 가지 �
 
 ## React TDD
 
-### TDD란 무엇인가
+```js
+import React from "react";
+import TestUtils from "react-addons-test-utils";
+import Button from "./button";
 
-### TDD를 사용하는 이유
+test("text와 함께 버튼을 렌더링한다.", () => {
+  const text = "text";
+
+  const renderer = TestUtils.createRenderer();
+  renderer.render(<Button text={text} />);
+  const button = renderer.getRenderOutput();
+
+  expect(button.type).toBe("button");
+  expect(button.props.children).toBe(text);
+});
+```
+
+이를 통과시키기 위해
+
+```js
+// button.js
+import React, { Component } from "react";
+
+class Button extends Component {
+  render() {
+    return <button>{this.props.text}</button>;
+  }
+}
+
+export default Button;
+```
