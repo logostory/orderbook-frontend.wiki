@@ -345,10 +345,27 @@ Javascript 기반의 프로젝트를 테스트하는 방법을 소개합니다.
 
 리액트 컴포넌트를 테스트하는 데는 기본적으로 두 가지 방법이 있다.
 
-- 얕은 렌더링(Shallow)
-    - 컴포넌트를 한 단계 깊이(1 depth)만 렌더링하고 그 결과를 반환
+- 얕은 렌더링([`shallow`](https://airbnb.io/enzyme/docs/api/shallow.html))
+    - **컴포넌트를** 중첩된 React Component는 렌더링하지 않고 한 단계 깊이만 **렌더링**하고 그 결과를 반환
+    - 자식 JSX 요소(div, button, ...) 혹은 자식 React 컴포넌트를 찾을 때 [`.find()`](https://airbnb.io/enzyme/docs/api/ShallowWrapper/find.html)를 사용할 수 있음
+        - [`.exists()`](https://airbnb.io/enzyme/docs/api/ShallowWrapper/exists.html)JSX 요소나 컴포넌트가 **존재**하는 지 **확인**할 수 있음
+        - [`.simulate()`](https://airbnb.io/enzyme/docs/api/ShallowWrapper/simulate.html)로 **이벤트**를 임의 데이터로 **시뮬레이션**할 수 있음. `shallow`으로만 가능 ([Event Bubbling / Propagation은 없음](https://airbnb.io/enzyme/docs/future.html))
+    - [`.prop()`](https://airbnb.io/enzyme/docs/api/ShallowWrapper/prop.html)으로특정 React 컴포넌트나 JSX 요소가 어떤 `prop`을 받았는지 확인할 수 있음
 
-- 컴포넌트를 분리된 DOM에 마운팅
+- 컴포넌트를 DOM에 마운팅하는 [`mount`](https://airbnb.io/enzyme/docs/api/mount.html)
+    - 실제 DOM에 컴포넌트를 렌더링한다. `Hoc` 혹은 모든 자식 컴포넌트를 테스트해야 하는 경우 사용한다.
+    - 모든 브라우저 API가 필요하므로 [jsdom](https://github.com/jsdom/jsdom)을 기반으로 테스트를 작동시킨다. JSDOM은 JS로 구현한 DOM 구현체이다.
+    - 아직 [`.getDOMNode()`](https://airbnb.io/enzyme/docs/api/ReactWrapper/getDOMNode.html)을 활용하기 위해서만 사용해봄
+    - `jest-dom`의 `extend-expect`를 테스트에서 활용함으로써 `expect(domNode).toHaveStyle()`과 같이 사용할 수 있다.
+        ```js
+        it('버튼은 중앙에 있어야 한다.', () => {
+            const wrapper = mount(<QRScanner />);
+            const pictureBtn = wrapper.find('#picture-btn');
+            const pictureBtnDomNode = pictureBtn.getDOMNode();
+            expect(pictureBtnDomNode).toHaveStyle('display: block');
+            expect(pictureBtnDomNode).toHaveStyle('margin: 0 auto');
+        });
+        ```
 
 ## TDD
 
